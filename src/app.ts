@@ -7,6 +7,18 @@ const app = express();
 // Middleware
 app.use(express.json());
 
+// CORS (permisivo, pensado para desarrollo y la herramienta tools/api-tester.html)
+app.use((req: Request, res: Response, next: NextFunction) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+  if (req.method === 'OPTIONS') {
+    res.status(204).end();
+    return;
+  }
+  next();
+});
+
 // Set Content-Type header for all responses
 app.use((_req: Request, res: Response, next: NextFunction) => {
   res.type('application/json');
