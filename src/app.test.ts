@@ -1,5 +1,6 @@
 import request from 'supertest';
 import app from './app';
+import { ContentService } from './services/contentService';
 
 describe('HTTP Layer Integration Tests', () => {
   describe('Middleware Chain', () => {
@@ -92,6 +93,29 @@ describe('HTTP Layer Integration Tests', () => {
       expect(response.status).toBe(400);
       expect(response.body).toHaveProperty('success', false);
       expect(response.body).toHaveProperty('error');
+    });
+
+    it('should return a generic 500 and log the stack when a content request throws', async () => {
+      const failure = new Error('secret-failure-detail');
+      const serviceSpy = jest.spyOn(ContentService.prototype, 'getRandomJoke').mockImplementation(() => {
+        throw failure;
+      });
+      const consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+      try {
+        const response = await request(app).get('/api/jokes/random');
+
+        expect(response.status).toBe(500);
+        expect(response.body).toEqual({
+          success: false,
+          error: 'Internal server error'
+        });
+        expect(JSON.stringify(response.body)).not.toContain('secret-failure-detail');
+        expect(consoleError).toHaveBeenCalledWith(failure.stack);
+      } finally {
+        serviceSpy.mockRestore();
+        consoleError.mockRestore();
+      }
     });
 
     it('should return 405 for unsupported HTTP methods', async () => {
