@@ -20,6 +20,7 @@
     "zod": "^4.1.13"
   },
   "devDependencies": {
+    "@fission-ai/openspec": "^2.4.1",
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.10.1",
